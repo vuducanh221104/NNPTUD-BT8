@@ -1,0 +1,639 @@
+{
+  "info": {
+    "name": "NNPTUD-C6 API",
+    "description": "Collection test cho NNPTUD-C6 backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Home",
+      "item": [
+        {
+          "name": "GET /",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/",
+            "description": "Kiem tra server hoat dong"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/v1/auth/register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (pm.response.code === 200) {",
+                  "    pm.test('Dang ky thanh cong', function() {});",
+                  "} else {",
+                  "    pm.test('Dang ky that bai hoac da ton tai', function() {});",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"testuser01\",\n    \"password\": \"Password123@\",\n    \"email\": \"testuser01@haha.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "Dang ky tai khoan moi"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.text();",
+                  "if (pm.response.code === 200 && !jsonData.includes('khong ton tai') && !jsonData.includes('khong dung')) {",
+                  "    pm.collectionVariables.set('token', jsonData);",
+                  "    console.log('Token saved:', jsonData);",
+                  "    pm.test('Dang nhap thanh cong', function() {});",
+                  "} else {",
+                  "    pm.test('Dang nhap that bai', function() {});",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"user01\",\n    \"password\": \"Z@Q%ai#&%Sb$3IkI\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Dang nhap - nhan token JWT (luu token tu response lam cookie)"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/auth/me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Get profile success', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "description": "Lay thong tin user hien tai (can dang nhap - truyen cookie tu login)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Logout success', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Dang xuat"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/forgotpassword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Gui mail reset password', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user01@haha.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/forgotpassword",
+            "description": "Yeu cau reset password - gui link reset qua email (Mailtrap)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/resetpassword/:token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Reset password success', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"password\": \"NewPassword123@\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/resetpassword/{{resetToken}}",
+            "description": "Reset password bang token (lay token tu email sau khi goi forgotpassword)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/resend-password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (pm.response.code === 200 && jsonData.message) {",
+                  "    pm.test('Gui password moi thanh cong', function() {});",
+                  "} else {",
+                  "    pm.test('Gui password moi that bai', function() {});",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user01@haha.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/resend-password",
+            "description": "Gui password moi (16 ky tu ngau nhien) cho user qua email - TEST Gửi email"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/auth/changepassword",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Change password success', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"oldpassword\": \"Z@Q%ai#&%Sb$3IkI\",\n    \"newpassword\": \"NewPassword456@\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/changepassword",
+            "description": "Doi password khi da dang nhap"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "GET /api/v1/users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Get all users', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users",
+            "description": "Lay danh sach users (can dang nhap, quyen ADMIN)"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/users/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/users/67a1b2c3d4e5f6789012345a",
+            "description": "Lay thong tin user theo ID"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Create user success', function() { pm.response.to.have.status(200); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"newuser123\",\n    \"password\": \"Password123@\",\n    \"email\": \"newuser123@haha.com\",\n    \"role\": \"69aa8360450df994c1ce6c4c\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users",
+            "description": "Tao user moi (can dang nhap, quyen ADMIN)"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/users/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"fullName\": \"Nguyen Van A\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/users/67a1b2c3d4e5f6789012345a",
+            "description": "Cap nhat user theo ID"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/users/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/users/67a1b2c3d4e5f6789012345a",
+            "description": "Xoa mem user theo ID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "GET /api/v1/roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/roles",
+            "description": "Lay danh sach roles"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/roles",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"USER\",\n    \"description\": \"Regular user role\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/roles",
+            "description": "Tao role moi"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "GET /api/v1/products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products",
+            "description": "Lay danh sach san pham"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/products/:id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/products/67a1b2c3d4e5f6789012345b",
+            "description": "Lay san pham theo ID"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"San pham moi\",\n    \"price\": 100000,\n    \"category\": \"67a1b2c3d4e5f6789012345c\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/products",
+            "description": "Tao san pham moi (can dang nhap)"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/products/:id",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"San pham da cap nhat\",\n    \"price\": 150000\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/products/67a1b2c3d4e5f6789012345b",
+            "description": "Cap nhat san pham theo ID"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/products/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/products/67a1b2c3d4e5f6789012345b",
+            "description": "Xoa san pham theo ID"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "GET /api/v1/categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/categories",
+            "description": "Lay danh sach danh muc"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/categories",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Dien tu\",\n    \"description\": \"San pham dien tu\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/categories",
+            "description": "Tao danh muc moi"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Carts",
+      "item": [
+        {
+          "name": "GET /api/v1/carts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/carts",
+            "description": "Lay gio hang cua user hien tai (can dang nhap)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/carts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"productId\": \"67a1b2c3d4e5f6789012345b\",\n    \"quantity\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/carts",
+            "description": "Them san pham vao gio hang"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/carts/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token_login_tungNT={{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/carts/67a1b2c3d4e5f6789012345d",
+            "description": "Xoa san pham khoi gio hang"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Upload",
+      "item": [
+        {
+          "name": "POST /api/v1/upload/one_file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Chon file anh de upload"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/upload/one_file",
+            "description": "Upload mot file anh"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/upload/excel",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Chon file Excel (.xlsx) de import san pham"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/v1/upload/excel",
+            "description": "Import san pham tu file Excel"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
